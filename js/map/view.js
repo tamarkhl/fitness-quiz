@@ -97,14 +97,20 @@ class View {
       this.mesh.forEach(m => { const { p, side } = m.userData; if (ids ? !ids.has(p.id) || (this.side && side && side !== this.side) : p.kind !== 'bone') return; const a = m.geometry.attributes.position, step = Math.max(1, a.count >> 6); for (let i = 0; i < a.count; i += step) box.expandByPoint(m.applyBoneTransform(i, v.fromBufferAttribute(a, i))); }); };
     if (poses) poses.forEach(p => { this.set(p); take(); }); else take();
     if (box.isEmpty()) return;
-    const c = box.getCenter(new T.Vector3()), d = box.getSize(new T.Vector3()), dir = Array.isArray(from) ? from : { front: [0, .08, 1], back: [0, .08, -1], right: [-1, .08, 0], left: [1, .08, 0] }[from], k = Math.hypot(dir[0], dir[2]), sx = Math.abs(dir[2]) / k, sz = Math.abs(dir[0]) / k, flat = d.x * sx + d.z * sz, deep = d.x * sz + d.z * sx;
-    const t = Math.tan(this.cam.fov * RAD / 2) * (this.free || 1), wide = Math.tan(this.cam.fov * RAD / 2) * this.cam.aspect, far = Math.max(d.y / 2 / t, flat / 2 / wide) * (ids && !poses ? 1.7 : 1.1) + deep / 2, to = c.clone().add(new T.Vector3(...dir).normalize().multiplyScalar(Math.min(15, Math.max(ids ? .9 : .5, far))));
-    this.from = from; this.glide(to, c, now);
+    const c = box.getCenter(new T.Vector3()), d = box.getSize(new T.Vector3()), dir = new T.Vector3(...(Array.isArray(from) ? from : { front: [0, .08, 1], back: [0, .08, -1], right: [-1, .08, 0], left: [1, .08, 0] }[from]));
+    this.shot = { d, room: ids && !poses ? 1.7 : 1.1, min: ids ? .9 : .5 }; this.from = from; this.glide(dir.setLength(this.far(dir)), c, now);
   }
-  glide(pos, aim, now) {
-    cancelAnimationFrame(this.moving); const p0 = this.cam.position.clone().sub(this.orbit.target), a0 = this.orbit.target.clone(), p1 = pos.clone().sub(aim), t0 = performance.now(), L0 = p0.length() || 1, L1 = p1.length();
+  /* how far away the camera must stand, on the side of dir, for what was framed last (shot) to fill the free part of the canvas as it is now */
+  far(dir) {
+    const { d, room, min } = this.shot, k = Math.hypot(dir.x, dir.z) || 1, sx = Math.abs(dir.z) / k, sz = Math.abs(dir.x) / k, flat = d.x * sx + d.z * sz, deep = d.x * sz + d.z * sx, t = Math.tan(this.cam.fov * RAD / 2);
+    return Math.min(15, Math.max(min, Math.max(d.y / 2 / t / (this.free || 1), flat / 2 / t / this.cam.aspect) * room + deep / 2));
+  }
+  /* the camera seen from what it looks at; while it moves: as it will be at the end */
+  aimed() { const g = this.go; return g ? [g.p1.clone().setLength(g.L1), g.aim.clone()] : [this.cam.position.clone().sub(this.orbit.target), this.orbit.target.clone()]; }
+  glide(p1, aim, now) { // p1 = where the camera stands, seen from aim
+    cancelAnimationFrame(this.moving); const p0 = this.cam.position.clone().sub(this.orbit.target), a0 = this.orbit.target.clone(), t0 = performance.now(), g = this.go = { p1, aim, L0: p0.length() || 1, L1: p1.length() };
     const s0 = new T.Spherical().setFromVector3(p0), s1 = new T.Spherical().setFromVector3(p1); let dt = s1.theta - s0.theta; dt = Math.atan2(Math.sin(dt), Math.cos(dt)); // the short way round
-    const step = t => { const k = now ? 1 : Math.min(1, (t - t0) / 450), e = k * k * (3 - 2 * k); this.orbit.target.lerpVectors(a0, aim, e); this.cam.position.setFromSpherical(new T.Spherical(L0 + (L1 - L0) * e, s0.phi + (s1.phi - s0.phi) * e, s0.theta + dt * e)).add(this.orbit.target); this.orbit.update(); this.touch(); if (k < 1) this.moving = requestAnimationFrame(step); };
+    const step = t => { const k = now ? 1 : Math.min(1, (t - t0) / 450), e = k * k * (3 - 2 * k); this.orbit.target.lerpVectors(a0, aim, e); this.cam.position.setFromSpherical(new T.Spherical(g.L0 + (g.L1 - g.L0) * e, s0.phi + (s1.phi - s0.phi) * e, s0.theta + dt * e)).add(this.orbit.target); this.orbit.update(); this.touch(); if (k < 1) this.moving = requestAnimationFrame(step); else this.go = null; };
     step(t0);
   }
   turn(dx, dy) { const s = new T.Spherical().setFromVector3(this.cam.position.clone().sub(this.orbit.target)); s.theta += dx; s.phi = Math.min(3, Math.max(.15, s.phi + dy)); this.cam.position.setFromSpherical(s).add(this.orbit.target); this.orbit.update(); this.touch(); }
@@ -124,12 +130,15 @@ class View {
   }
   /* where on the canvas a bone is now, for the words right and left */
   spot(bone) { const v = this.bone[bone].getWorldPosition(new T.Vector3()).project(this.cam); return v.z > 1 ? null : [(v.x + 1) / 2 * this.size[0], (1 - v.y) / 2 * this.size[1]]; }
-  /* low, top = how many pixels at the bottom are under the card, and at the top under the buttons: the body is centred in what is left */
+  /* low, top = how many pixels at the bottom are under the card, and at the top under the buttons: the body is centred in what is left.
+     A new size (a phone that was turned, a card that opened) moves the camera nearer or farther, so that the body fills it as it filled the old one; the direction and a person's own zoom stay */
   resize(w, h, low = 0, top = 0) {
-    if (!w || !h || (w === this.size[0] && h === this.size[1] && low === this.low && top === this.top)) return; this.size = [w, h]; this.low = low; this.top = top; this.free = 1 - (low + top) / h;
-    this.gl.setSize(w, h, false); this.cam.aspect = w / h; this.cam.setViewOffset(w, h, 0, (low - top) / 2, w, h); this.cam.updateProjectionMatrix(); this.touch();
+    if (!w || !h || (w === this.size[0] && h === this.size[1] && low === this.low && top === this.top)) return; const [dir] = this.aimed(), was = this.far(dir); this.size = [w, h]; this.low = low; this.top = top; this.free = 1 - (low + top) / h;
+    this.gl.setSize(w, h, false); this.cam.aspect = w / h; this.cam.setViewOffset(w, h, 0, (low - top) / 2, w, h); this.cam.updateProjectionMatrix();
+    const k = this.far(dir) / was, g = this.go; if (g) { g.L0 *= k; g.L1 *= k; } this.zoom(k);
   }
-  here() { return [this.cam.position.clone(), this.orbit.target.clone()]; }
-  back([pos, aim], now) { this.glide(pos, aim, now); }
+  /* the view as it is, to come back to it later, also when the canvas has another size by then */
+  here() { const [p, aim] = this.aimed(); return { p, aim, shot: this.shot, far: this.far(p) }; }
+  back({ p, aim, shot, far }, now) { this.shot = shot; this.glide(p.clone().multiplyScalar(this.far(p) / far), aim, now); }
   touch() { if (this.wait) return; this.wait = requestAnimationFrame(() => { this.wait = 0; this.gl.render(this.scene, this.cam); if (this.ondraw) this.ondraw(); }); }
 }

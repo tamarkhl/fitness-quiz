@@ -150,7 +150,8 @@
   const r1 = () => !document.querySelector('.m3sheet'); // the body alone: the buttons at the bottom
   let gutter = 0; // the width of the buttons when they stand in a column: the word left does not go under them
   const fit = () => { const b = box(); if (!view || !b) return; const col = getComputedStyle(b.querySelector('.m3bar')).flexDirection === 'column'; gutter = col ? Math.max(...[...b.querySelectorAll('.m3bar .btn')].map(x => x.offsetWidth)) + 10 : 0; const s = document.querySelector('.m3sheet'), at0 = b.getBoundingClientRect(), top = Math.max(0, ...[...b.querySelectorAll('.m3bar')].filter(() => !col).map(x => x.getBoundingClientRect()).filter(x => x.height && x.top < at0.top + at0.height / 3).map(x => x.bottom - at0.top)), low = s && getComputedStyle(s).position === 'absolute' ? Math.max(0, b.getBoundingClientRect().bottom - s.getBoundingClientRect().top) : r1() && !col ? 58 : 0; view.resize(b.clientWidth, b.clientHeight, low, top); };
-  window.addEventListener('resize', fit);
+  // a phone that was turned with a card open: the card is brought onto the screen again. Not for a new height alone: that is the address bar of the phone, while the person scrolls
+  let across = innerWidth; window.addEventListener('resize', () => { fit(); if (innerWidth === across) return; across = innerWidth; if (box() && !r1()) show(); });
   const hands = () => {
     const c = view.canvas; let d = null;
     c.addEventListener('pointerdown', e => { d = d || e.button ? { many: 1 } : { x: e.clientX, y: e.clientY, t: Date.now() }; });
