@@ -1,0 +1,4 @@
+.tr{display:grid;gap:.7rem}.tr .btn+.btn{margin-top:-.1rem}
+.tr textarea{width:100%;border:1.5px solid var(--line2);border-radius:.6rem;background:var(--card);padding:.5rem .7rem;font:.95rem/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical;overflow-wrap:anywhere}
+#tr-found:empty{display:none}#tr-found{display:grid;gap:.7rem}
+.tr h2{margin:0}.tr+.tr,.tr+.sub{margin-top:1rem}

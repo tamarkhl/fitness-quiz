@@ -1,0 +1,71 @@
+/* levers (js/t-levers.js). What lies on a picture has its own fixed colours: the pictures stay light in the dark theme too */
+.lev-say{font-weight:600;margin-top:.4rem}
+/* --ar: width / height of the picture. --min: the least width at which the spots are apart. --above: what is over and under it (js) */
+.lev-board{--w:min(100%,max(var(--min),calc((100vh - var(--above,20rem)) * var(--ar))));position:relative;margin-top:.8rem;width:var(--w);margin-inline:calc((100% - var(--w)) / 2);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@supports (height:100svh){.lev-board{--w:min(100%,max(var(--min),calc((100svh - var(--above,20rem)) * var(--ar))))}}
+.lev-board>img{display:block;width:100%;height:auto;background:#fff;border-radius:.4rem;box-shadow:0 0 0 1px var(--line)}
+.lev-spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border-radius:50%;border:2.5px solid #101828;background:rgba(255,255,255,.35);box-shadow:0 0 0 2.5px #fff,0 1px 6px 3px rgba(0,0,0,.35);display:grid;place-content:center;font:800 22px/1 var(--f);color:#101828}
+.lev-spot:not(.full):not(.ok):not(.bad):not(.miss)::after{content:"";width:8px;height:8px;border-radius:50%;background:#101828}
+.lev-spot:focus-visible,.lev-chip:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:50%}
+.lev-chip:focus-visible{border-radius:.7rem;outline-offset:1px}
+.lev-spot.wait{border-style:dashed;background:rgba(255,226,140,.7)}
+.lev-spot.full{background:#3f2c9e;border-color:#fff;color:#fff;box-shadow:0 0 0 2.5px #101828,0 1px 6px 3px rgba(0,0,0,.35);touch-action:none;cursor:grab}
+.lev-spot.near{box-shadow:0 0 0 3px #101828,0 0 0 12px #ffb300}
+.lev-board.checked .lev-spot{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:17px;cursor:default;z-index:1}
+.lev-spot.ok{background:#12662f;border-color:#fff;color:#fff}
+.lev-spot.bad{background:#a5211a;border-color:#fff;color:#fff}
+.lev-spot.miss{background:#fff;border:3px dashed #12662f;color:#12662f}
+.lev-board .lev-spot.off{display:none}
+.lev-spot i,.lev-spot u{position:absolute;top:-11px;width:17px;height:17px;border-radius:50%;display:grid;place-content:center;font:800 12px/1 var(--f);background:#fff;text-decoration:none}
+.lev-spot i{right:-11px;color:#12662f;box-shadow:0 0 0 1.5px currentColor}
+.lev-spot.bad i{color:#a5211a}
+.lev-spot u{left:-12px;color:#12662f;border:2px dashed #12662f;width:20px;height:20px}
+.lev-arms{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;direction:ltr}
+.lev-ext{stroke:#101828;stroke-width:1.2;stroke-dasharray:2 3}
+.lev-halo{stroke:#fff;stroke-width:8;stroke-linecap:round}
+.lev-af{stroke:#0a4bd0;stroke-width:4}
+.lev-aw{stroke:#b80f4e;stroke-width:4;stroke-dasharray:8 5}
+.lev-end{stroke-dasharray:none}
+.lev-arms text{font:800 14px var(--f);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:4;stroke-linejoin:round}
+.lev-taf{fill:#0a4bd0}.lev-taw{fill:#b80f4e}
+.lev-legend{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin-top:.8rem;font-size:.92rem;justify-content:center}
+.lev-legend:focus{outline:none}
+.lev-legend span{display:inline-flex;align-items:center;gap:.4rem}
+.lev-legend svg{background:#fff;border-radius:2px;flex:none}
+.lev-q{margin-top:1rem}.lev-q h2{font-size:1.12rem}.lev-q .opts{margin-top:.6rem}
+#lev-fb{margin-top:1rem}
+
+.p-levers.hasdock main{padding-bottom:8rem}
+.p-levers .dockin{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lev-tray{flex:1;display:flex;gap:.45rem}
+.lev-chip{flex:1;min-width:0;min-height:3.4rem;padding:.2rem .1rem;display:grid;place-content:center;justify-items:center;line-height:1.1;border-radius:.7rem;border:2px solid #3f2c9e;background:#3f2c9e;color:#fff;touch-action:none;cursor:grab}
+.lev-chip b{font-size:1.35rem}
+.lev-chip span{font-size:min(.78rem,5.2vw)}
+.lev-chip.used{background:transparent;color:var(--soft);border:2px dashed var(--line2)}
+.lev-chip[aria-pressed=true]{background:#ffd25a;border:2px solid #101828;color:#101828;box-shadow:0 0 0 2px #ffd25a}
+.lev-ghost{position:fixed;left:0;top:0;z-index:20;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;display:grid;place-content:center;font:800 28px/1 var(--f);background:#3f2c9e;color:#fff;border:3px solid #fff;box-shadow:0 0 0 2px #101828,0 6px 16px rgba(0,0,0,.45);pointer-events:none;opacity:.93}
+.lev-dragging,.lev-dragging *{cursor:grabbing!important}
+
+.lev-list a{justify-content:flex-start}
+.lev-list .hname{flex:1;min-width:0}
+.lev-list img{width:4.5rem;height:3.4rem;object-fit:contain;background:#fff;border-radius:.4rem;flex:none}
+
+/* a narrow screen: a wide picture reaches both edges (a tall one is narrower and in the middle) */
+@media (max-width:30rem){
+  .lev-board{--w:min(100% + 2rem,max(var(--min),calc((100vh - var(--above,20rem)) * var(--ar))))}
+  @supports (height:100svh){.lev-board{--w:min(100% + 2rem,max(var(--min),calc((100svh - var(--above,20rem)) * var(--ar))))}}
+  .lev-board>img{border-radius:0}
+}
+.lev-how{margin-top:.6rem;text-align:center}
+/* a short phone (320x568): less room above the picture and in the bar, so that the tall pictures keep all their spots in sight */
+@media (max-height:38rem){
+  .p-levers main{padding-top:.5rem}
+  .p-levers .head{gap:.2rem .6rem;margin-bottom:0}
+  .p-levers .head h1{flex-basis:8rem;font-size:1.15rem;line-height:1.2}
+  .lev-say{margin-top:.2rem;font-size:.95rem;line-height:1.35}
+  .lev-board{margin-top:.35rem}
+  .p-levers .lev-chip{min-height:3rem}
+}
+@media (max-height:26rem) and (min-width:30rem){.p-levers.hasdock main{padding-bottom:5rem}.lev-chip{min-height:2.75rem;display:flex;align-items:center;justify-content:center;gap:.35rem}.lev-chip b{font-size:1.1rem}}
+@media (max-width:15rem){.p-levers.hasdock main{padding-bottom:9rem}.p-levers .dockin{flex-wrap:wrap}.lev-tray{flex-basis:100%;gap:.3rem}.p-levers .dockin .btn{flex:1}.lev-list img{display:none}}
+@media (forced-colors:active){.lev-spot,.lev-chip,.lev-ghost,.lev-arms{forced-color-adjust:none}}
