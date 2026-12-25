@@ -331,6 +331,7 @@
         '<h2>הפתרון</h2><ol class="calc-steps">' + e.steps.map(([t, h]) => '<li><b class="lab">' + t + '</b> <span>' + h + '</span></li>').join('') + '</ol></section>' : '');
     return {
       title: 'חישובי מומנט', cls: 's-kin', html,
+      fit: () => UI.settle('calc/' + x.k + '/' + x.s, [...UI.main.querySelectorAll('.rtop, .card:not(.fb)')], [...UI.main.querySelectorAll('.gap, .opt')], []),
       dock: x.c ? btn('תרגיל הבא', 'calc-next', {}, 'pri grow') : (x.h ? '' : btn('רמז', 'calc-hint', {}, 'quiet')) + btn(checkLabel(e, x), 'calc-check', {}, 'pri grow'),
       leave: to => { // going away ends the sitting. A checked exercise is done with; an unchecked one waits
         if (to.name === 'calc' && to.arg === where) return;

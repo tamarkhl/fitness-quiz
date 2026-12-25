@@ -1,5 +1,5 @@
 /* The body, and the card over its lower part. On a wide screen the card is beside the body */
-.m3{position:relative;border:1px solid var(--line);border-radius:1rem;background:var(--card);overflow:hidden;margin-top:.8rem}
+.m3{position:relative;border:1px solid var(--line);border-radius:1rem;background:var(--card);overflow:hidden;margin-top:max(.8rem,var(--s-in))}.m3+.sub{margin-top:var(--s-item)}.p-map .tabs+.btn{margin-top:var(--s-item)}
 .m3box{position:relative;height:min(70dvh,44rem);min-height:20rem}
 .m3box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
 .m3box canvas:active{cursor:grabbing}
@@ -13,15 +13,15 @@
 .m3sheet{position:absolute;inset-inline:0;bottom:0;max-height:58%;display:flex;flex-direction:column;background:var(--card);border-top:1px solid var(--line2);border-radius:1rem 1rem 0 0;box-shadow:0 -6px 20px rgb(0 0 0/.14);z-index:3}
 .m3head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.6rem .9rem .4rem}
 .m3head h2{min-width:0}.m3head .btn{flex:none;width:auto;min-height:2.75rem;padding-block:.3rem}
-.m3in{overflow:auto;overscroll-behavior:contain;padding:.2rem .9rem 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;align-content:start}
-.m3in h3{font-size:1rem;margin:.4rem 0 0}.m3in p{margin:0}
+.m3in{overflow:auto;overscroll-behavior:contain;padding:.2rem .9rem 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:max(.6rem,var(--s-row));align-content:start}
+.m3in h3{font-size:1rem;margin:max(.4rem,.5*var(--roomy)) 0 0}.m3in p{margin:0}
 .m3picks{display:flex;flex-wrap:wrap;gap:.4rem}.m3picks.one,.m3lines{display:grid;gap:.4rem}.m3lines{list-style:none;margin:0;padding:0}
 .m3mus,.m3mus.btn{display:inline-flex;align-items:center;gap:.45rem;width:auto;min-height:2.75rem;padding:.3rem .8rem;border:1px solid var(--line2);border-radius:.7rem;background:var(--card);text-align:start;justify-content:flex-start;font-weight:500}
 .m3mus.off{border-style:dashed}.m3mus.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .m3dot{width:.8rem;height:.8rem;border-radius:50%;flex:none;background:#e0261b}.m3dot.syn{background:#e8961e;border-radius:.15rem}
 .m3who{display:grid;gap:.25rem;margin:0}.m3who dt{font-size:.88rem;color:var(--soft)}.m3who dd{margin:0 0 .35rem;display:flex;flex-wrap:wrap;gap:.4rem}
 .m3play{display:flex;align-items:center;gap:.8rem}.m3play .btn{width:auto;min-width:6rem;min-height:2.75rem}.m3play input{flex:1;min-width:0;height:2.75rem;accent-color:var(--acc)}
-.m3cred{margin-top:.5rem;font-size:.8rem}
+.m3cred{margin-top:max(.5rem,var(--s-card));font-size:.8rem}
 @media(max-width:63.99rem){.m3.open:not(.game) .m3bar.end{display:none}.m3.game .m3bar.end{top:3.6rem;bottom:auto}}
 @media(max-width:63.99rem){.m3.open .m3box{height:min(100dvh - .8rem,44rem)}.m3.open .m3sheet{max-height:52%}.m3.game .m3in{gap:.35rem;padding-bottom:.8rem}} /* with a card open the map takes the whole screen, so that both the body and the card fit */
 @media(min-width:64rem){

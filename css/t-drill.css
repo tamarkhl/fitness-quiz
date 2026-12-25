@@ -1,31 +1,33 @@
 /* the exercise analysis drill */
-.drill-list{display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem}
-.drill-item{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;gap:.8rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:.45rem .7rem;text-decoration:none;font-weight:600;line-height:1.35}
+.drill-list{display:grid;grid-template-columns:minmax(0,1fr);gap:max(.45rem,var(--s-row))}
+.drill-item{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;gap:.8rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:max(.45rem,.5*var(--roomy)) max(.7rem,var(--s-item));text-decoration:none;font-weight:600;line-height:1.35}
 .drill-item img{width:100%;height:3.4rem;object-fit:contain;background:#fff;border-radius:.4rem}
 @media (hover:hover){.drill-item:hover{border-color:var(--acc)}}
 
 .drill-en{display:inline-block;font-size:.82em;font-weight:600}
 .drill-ex .head{column-gap:.6rem}.drill-ex .head h1{font-size:1.3rem}
-.drill{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}
+main>.drill{margin-top:max(1rem,var(--s-card))}
+.drill{display:grid;grid-template-columns:minmax(0,1fr);gap:max(.7rem,var(--s-card))}
 .drill-pics{display:flex;gap:.5rem}.drill-pics .pic{flex:1;min-width:0}.drill-pics img{max-height:9.5rem;object-fit:contain}
-.drill-about{color:var(--soft);font-size:.92rem;line-height:1.4;margin-top:.35rem}
-.drill-dir{background:var(--tint);border-inline-start:4px solid var(--acc);border-radius:.3rem;padding:.35rem .7rem;margin-top:.35rem;line-height:1.4}
-.drill-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;margin-bottom:.4rem}.drill-meta .segs{flex-basis:3rem}
+.drill-about{color:var(--soft);font-size:.92rem;line-height:1.4;margin-top:max(.35rem,var(--s-item))}
+.drill-dir{background:var(--tint);border-inline-start:4px solid var(--acc);border-radius:.3rem;padding:max(.35rem,.5*var(--roomy)) max(.7rem,var(--s-item));margin-top:max(.35rem,var(--s-item));line-height:1.4}
+.drill-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;margin-bottom:max(.4rem,var(--s-item))}.drill-meta .segs{flex-basis:3rem}
 .drill .q{font-size:1.15rem}
-.drill .opts{margin-top:.7rem;gap:.45rem}
+.drill-main{padding-inline:1.1rem}
+.drill .opts{margin-top:max(.7rem,var(--s-in));gap:max(.45rem,var(--s-item))}
 .drill .opt{grid-template-columns:auto minmax(0,1fr);min-height:2.9rem;padding-block:.35rem}
 .drill-m{display:block;line-height:1.35}.drill-m small{font-size:.8em;font-weight:400;color:var(--soft)}
-.drill .verdict{margin-top:.7rem}.drill .why{margin-top:.4rem}
-.drill-after>*+*{margin-top:.6rem}.drill-after .lnk{margin-block:0}
+.drill .verdict{margin-top:max(.7rem,var(--s-in))}.drill .why{margin-top:max(.4rem,var(--s-item))}
+.drill-after>*+*{margin-top:max(.6rem,var(--s-in))}.drill-after .lnk{margin-block:0}
 
 /* the lecturer's table: a card for every joint on a narrow screen, a table on a wide one */
-.drill-rows h2{margin-bottom:.5rem}
+.drill-rows{margin-top:calc(var(--s-part) - var(--s-card))}.drill-rows h2{margin-bottom:max(.5rem,var(--s-item))}
 .drill-tbl,.drill-tbl tbody,.drill-tbl tr,.drill-tbl th,.drill-tbl td{display:block}
 .drill-tbl{margin:0}.drill-tbl thead{display:none}
-.drill-tbl tr{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:.5rem .9rem}.drill-tbl tr+tr{margin-top:.45rem}
+.drill-tbl tr{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:max(.5rem,var(--s-item)) max(.9rem,var(--s-in))}.drill-tbl tr+tr{margin-top:max(.45rem,var(--s-item))}
 .drill-tbl th,.drill-tbl td{border:0;text-align:start;white-space:normal;vertical-align:top}
 .drill-tbl tbody th{font-weight:700;padding-bottom:.2rem}
-.drill-tbl td{display:flex;flex-wrap:wrap;gap:0 .8rem;padding-block:.2rem;border-top:1px solid var(--line)}
+.drill-tbl td{display:flex;flex-wrap:wrap;gap:0 .8rem;padding-block:max(.2rem,.375*var(--roomy));border-top:1px solid var(--line)}
 .drill-tbl td::before{content:attr(data-l);flex:0 0 7.5rem;color:var(--soft);font-size:.92rem}
 @media (min-width:48rem){
   .drill-tbl{display:table;background:var(--card);border:1px solid var(--line)}.drill-tbl thead{display:table-header-group}.drill-tbl tbody{display:table-row-group}

@@ -1,7 +1,7 @@
 /* levers (js/t-levers.js). What lies on a picture has its own fixed colours: the pictures stay light in the dark theme too */
-.lev-say{font-weight:600;margin-top:.4rem}
+.lev-say{font-weight:600;margin-top:max(.4rem,var(--s-item))}
 /* --ar: width / height of the picture. --min: the least width at which the spots are apart. --above: what is over and under it (js) */
-.lev-board{--w:min(100%,max(var(--min),calc((100vh - var(--above,20rem)) * var(--ar))));position:relative;margin-top:.8rem;width:var(--w);margin-inline:calc((100% - var(--w)) / 2);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lev-board{--w:min(100%,max(var(--min),calc((100vh - var(--above,20rem)) * var(--ar))));position:relative;margin-top:max(.8rem,var(--s-in));width:var(--w);margin-inline:calc((100% - var(--w)) / 2);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @supports (height:100svh){.lev-board{--w:min(100%,max(var(--min),calc((100svh - var(--above,20rem)) * var(--ar))))}}
 .lev-board>img{display:block;width:100%;height:auto;background:#fff;border-radius:.4rem;box-shadow:0 0 0 1px var(--line)}
 .lev-spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border-radius:50%;border:2.5px solid #101828;background:rgba(255,255,255,.35);box-shadow:0 0 0 2.5px #fff,0 1px 6px 3px rgba(0,0,0,.35);display:grid;place-content:center;font:800 22px/1 var(--f);color:#101828}
@@ -28,12 +28,12 @@
 .lev-end{stroke-dasharray:none}
 .lev-arms text{font:800 14px var(--f);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:4;stroke-linejoin:round}
 .lev-taf{fill:#0a4bd0}.lev-taw{fill:#b80f4e}
-.lev-legend{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin-top:.8rem;font-size:.92rem;justify-content:center}
+.lev-legend{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin-top:max(.8rem,var(--s-in));font-size:.92rem;justify-content:center}
 .lev-legend:focus{outline:none}
 .lev-legend span{display:inline-flex;align-items:center;gap:.4rem}
 .lev-legend svg{background:#fff;border-radius:2px;flex:none}
-.lev-q{margin-top:1rem}.lev-q h2{font-size:1.12rem}.lev-q .opts{margin-top:.6rem}
-#lev-fb{margin-top:1rem}
+.lev-q{margin-top:max(1rem,var(--s-card))}.lev-q h2{font-size:1.12rem}.lev-q .opts{margin-top:max(.6rem,var(--s-in))}
+#lev-fb{margin-top:max(1rem,var(--s-card))}
 
 .p-levers.hasdock main{padding-bottom:8rem}
 .p-levers .dockin{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -56,7 +56,7 @@
   @supports (height:100svh){.lev-board{--w:min(100% + 2rem,max(var(--min),calc((100svh - var(--above,20rem)) * var(--ar))))}}
   .lev-board>img{border-radius:0}
 }
-.lev-how{margin-top:.6rem;text-align:center}
+.lev-how{margin-top:max(.6rem,var(--s-in));text-align:center}
 /* a short phone (320x568): less room above the picture and in the bar, so that the tall pictures keep all their spots in sight */
 @media (max-height:38rem){
   .p-levers main{padding-top:.5rem}

@@ -135,6 +135,7 @@
     const side = '<div class="drill-side"><div class="drill-pics">' + ex.i.map(id => pic(id, ex.i)).join('') + '</div><p class="drill-about">' + rich(ex.about) + '</p><p class="drill-dir"><b>הכיוון:</b> ' + rich(ex.dirs[dirAt(ex, x.dir)].t) + '</p></div>';
     return { title: ex.name, cls: 's-kin drill-ex', html: head(title(ex.name), '#/drill') +
       '<section class="drill">' + side + (end ? summary(ex, x) : question(ex, x)) + table(ex, x, Math.floor(x.ans.length / 4)) + (end ? after(ex) : '') + '</section>',
+      fit: () => UI.settle('drill/' + ex.id + '-' + x.dir + '/' + x.pos, [main.querySelector('.drill')], [...main.querySelectorAll('.opt')], []), // the picture is the same in all the questions of an exercise, so it does not change its size
       dock: end ? btn('תרגיל אקראי', 'drill-random', {}, 'pri grow') : done ? btn(x.pos === n - 1 ? 'לניתוח המלא' : x.pos % 4 === 3 ? 'למפרק הבא' : 'לשאלה הבאה', 'drill-next', {}, 'pri grow') : '<span class="grow hint">בחרו תשובה</span>' };
   };
   UI.Screens.drill = route => (!route.arg ? list() : BY.has(route.arg) ? exercise(BY.get(route.arg)) : UI.Screens.lost());

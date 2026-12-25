@@ -157,13 +157,13 @@
     if (done) d = prev + btn(last && r.pos === n - 1 ? 'לסיכום' : 'לשאלה הבאה', 'next', {}, 'pri grow');
     else if (q.k === 'open' && shown) d = btn('לא ידעתי', 'self', { ok: 0 }, 'badb grow') + btn('ידעתי', 'self', { ok: 1 }, 'okb grow');
     else d = prev + (q.k === 'open' ? btn('הצגת התשובה', 'reveal', {}, 'pri grow') : q.k === 'fill' ? btn(checkLabel(q, a), 'check', {}, 'pri grow') : '<span class="grow hint">בחרו תשובה</span>') + (left > 1 ? btn('דילוג', 'skip', {}, 'line') : '');
-    return { title: r.title, cls: 's-' + q.sub, html, dock: d };
+    return { title: r.title, cls: 's-' + q.sub, html, dock: d, fit: fitQ(r, q) };
   };
 
   /* ---------- exam ---------- */
   const examScreen = r => {
     const n = r.ids.length, q = Q[r.ids[r.pos]], a = r.ans[q.id] || {}, part = D.exam[E.partOf(q)];
-    return { title: 'מבחן לדוגמה', cls: 's-both', html: '<div class="rtop"><button type="button" class="back"' + act('exit') + '>יציאה</button><span class="cnt">' + (r.pos + 1) + ' מתוך ' + n + '</span><span class="clock" id="clock" role="timer" aria-label="זמן שעבר">' + U.clock(r.ms) + '</span>' + btn('הגשה', 'dlg', { dlg: 'submit', r: r.id }, 'line sm') + '</div>' +
+    return { title: 'מבחן לדוגמה', cls: 's-both', fit: fitQ(r, q), html: '<div class="rtop"><button type="button" class="back"' + act('exit') + '>יציאה</button><span class="cnt">' + (r.pos + 1) + ' מתוך ' + n + '</span><span class="clock" id="clock" role="timer" aria-label="זמן שעבר">' + U.clock(r.ms) + '</span>' + btn('הגשה', 'dlg', { dlg: 'submit', r: r.id }, 'line sm') + '</div>' +
       '<section class="card qcard">' + qHead(r, q, '<span class="chip alt">' + esc(part.name) + '</span>') + (q.k === 'mc' ? options(r, q, {}) : fill(q, a.b, 'ask')) + '</section>',
       dock: (r.pos > 0 ? btn('הקודמת', 'enav', { d: -1 }, 'line') : '') + btn('כל השאלות' + small('<span id="nans">' + E.answered(r) + '</span> מתוך ' + n + ' נענו'), 'dlg', { dlg: 'map', r: r.id }, 'line grow') + (r.pos < n - 1 ? btn('הבאה', 'enav', { d: 1 }, 'pri grow') : btn('הגשה', 'dlg', { dlg: 'submit', r: r.id }, 'pri grow')) };
   };
@@ -281,7 +281,7 @@
   const chips = () => { document.getElementById('pts').textContent = E.points(); const st = E.streak(); document.getElementById('days').innerHTML = st === 1 ? '<b>יום אחד</b>' : '<b>' + st + '</b> ימים'; notice.textContent = S.notice; notice.hidden = !S.notice; document.getElementById('chips').setAttribute('href', build('board', S.s.set.subj)); };
   /* for a screen reader: what is new inside [data-say]. The place it is written in is always on the page, because a new one that comes already filled is not read */
   const say = document.getElementById('say');
-  let live = null; // the screen on show. after(main): runs once it is drawn; leave(): runs before the next one is
+  let live = null; // the screen on show. fit(): the layout, once it is drawn and again when the phone is turned; after(main): then; leave(): runs before the next one is
   const draw = (route, how) => {
     if (live && live.leave) { const f = live.leave; live = null; f(route); }
     if (route.name !== 'round') E.openRounds().filter(r => r.spec.kind !== 'exam' && E.answered(r) === r.ids.length).forEach(r => E.close(r, true)); // all answered, left without "לסיכום"
@@ -289,12 +289,38 @@
     document.body.className = (x.cls || '') + (x.dock ? ' hasdock' : '') + ' p-' + route.name;
     document.title = (x.title ? x.title + ' · ' : '') + D.name;
     main.innerHTML = x.html; dock.innerHTML = x.dock ? '<div class="dockin">' + x.dock + '</div>' : ''; dock.hidden = !x.dock;
-    chips(); timer(route); live = x; if (x.after) x.after(main);
+    chips(); timer(route); live = x; if (x.fit) x.fit(); if (x.after) x.after(main);
     say.textContent = ''; const news = [...main.querySelectorAll('[data-say]')].find(e => !e.hidden && e.textContent.trim()); if (news && how === 'first') setTimeout(() => { if (news.isConnected) say.textContent = (news.querySelector('.verdict') || news).innerText.replace(/\s+/g, ' '); }, 150);
     if (how === 'first') return;
     const from = how === 'back' && R.ui().at, link = from && [...main.querySelectorAll('a[href]')].find(a => a.getAttribute('href') === from), h = link || main.querySelector('h1'); // back in a list: the keyboard goes on from the line that was opened
     if (h) h.focus({ preventScroll: true });
   };
+  /* A question on an upright phone gets the spacing of the site (--roomy, app.css), but no answer goes under the bar because of it. The first of these that shows all the answers:
+     1 the spacing as it is, the pictures down to 85% of their height; 2 dense, the pictures down to 65%, and two pictures may stand side by side.
+     When nothing does, it is dense and no picture is made lower; two pictures stand side by side if that shows more answers.
+     What was settled for a question stays when it is drawn again, so that nothing moves under the finger.
+     parts: what may become dense (.snug); items: the answers; pics: the pictures above them */
+  let settled = {};
+  const settle = (key, parts, items, pics) => {
+    const box = pics.length > 1 && pics[0].closest('.qpics'), rem = parseFloat(getComputedStyle(document.documentElement).fontSize), n = items.length;
+    const put = (snug, side, h) => { parts.forEach(e => e.classList.toggle('snug', snug)); if (box) box.classList.toggle('side', side); pics.forEach((p, i) => { p.style.maxHeight = h ? h[i] + 'px' : ''; }); };
+    if (!matchMedia('(max-width:40rem)').matches || window.innerHeight < 36 * rem) return put(false, false);
+    if (settled.key === key && settled.w === window.innerWidth) return put(...settled.how);
+    if (!n) return;
+    const high = () => pics.map(p => p.getBoundingClientRect().height), under = e => e.getBoundingClientRect().bottom + window.scrollY - (window.innerHeight - dock.offsetHeight); // as when the page is at its top
+    const LEAST = 0.65; put(false, false); const whole = high(); let how = null, best = [true, false], most = -1;
+    for (const [snug, side, least] of [[false, false, 0.85], [true, false, LEAST], [true, true, LEAST]]) {
+      if (side && !box) continue;
+      put(snug, side); const h = high(), over = items.map(under), all = side ? Math.max(...h) : h.reduce((a, x) => a + x, 0), part = over[n - 1] <= 0.5 ? 1 : all ? 1 - (over[n - 1] + 4) / all : 0;
+      if (part >= least && h.every((x, i) => x * part >= whole[i] * LEAST)) { how = [snug, side, part < 1 ? h.map(x => Math.floor(x * part)) : null]; break; }
+      const seen = over.filter(x => x <= 0.5).length; if (snug && seen > most && h.every((x, i) => x >= whole[i] * LEAST)) { most = seen; best = [snug, side]; }
+    }
+    how = how || best;
+    settled = { key, w: window.innerWidth, how }; put(...how);
+  };
+  let across = window.innerWidth; // a turned phone. Not a new height alone: that is the address bar
+  window.addEventListener('resize', () => { if (window.innerWidth !== across) { across = window.innerWidth; if (live && live.fit) live.fit(); } });
+  const fitQ = (r, q) => () => { const all = s => [...main.querySelectorAll(s)]; settle(r.id + '/' + q.id, all('.rtop, .qcard'), all(q.k === 'mc' ? '.opt' : '.qcard .gap'), all('.qcard .qpics img')); };
   let started = false;
   R.onScreen = (route, how) => { hold(); draw(route, started ? how : 'first'); started = true; };
   const again = () => draw(R.route(), 'first');
@@ -434,7 +460,7 @@
     }
   });
 
-  /* what the tools use. Screens.<name>(route) returns {title, cls, html, dock, after, leave}; Acts.<name>(dataset, element, event) runs on data-act="<name>";
+  /* what the tools use. Screens.<name>(route) returns {title, cls, html, dock, fit, after, leave}; Acts.<name>(dataset, element, event) runs on data-act="<name>";
      names in FREE are safe to tap right after the screen changed; Keys.<screen>(event) gets the keyboard */
   const Keys = {};
   const focusOn = sel => { const x = document.querySelector(sel); if (x) x.focus({ preventScroll: true }); return x; };
@@ -442,5 +468,5 @@
     if (!el) return; const at = el.getBoundingClientRect(), low = Math.min(at.bottom + 16, at.top + 180) - (window.innerHeight - (dock.hidden ? 0 : dock.offsetHeight)), over = low > 0 ? low : Math.min(0, at.top - 16);
     if (over) window.scrollBy({ top: over, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
-  window.UI = { act, btn, link, small, head, tabs, bar, legend, pic, img, src, slides, slideName, slideNames, barbell, nQ, esc, rich, build, main, dock, Screens, Acts, Dialogs, FREE, Keys, Kits, again, hold, focusOn, reach, notice: t => { notice.textContent = t; notice.hidden = !t; } };
+  window.UI = { act, btn, link, small, head, tabs, bar, legend, pic, img, src, slides, slideName, slideNames, barbell, nQ, esc, rich, build, main, dock, Screens, Acts, Dialogs, FREE, Keys, Kits, again, hold, focusOn, reach, settle, notice: t => { notice.textContent = t; notice.hidden = !t; } };
 })();

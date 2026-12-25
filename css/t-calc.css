@@ -1,7 +1,7 @@
 /* torque and mechanical advantage exercises */
 .calc-text{font-size:1.12rem;font-weight:500;line-height:1.55;text-wrap:pretty}
 .calc-text b{font-weight:750}
-.calc-svg{display:block;width:100%;max-width:24rem;height:auto;margin:.8rem auto 0;direction:ltr}
+.calc-svg{display:block;width:100%;max-width:24rem;height:auto;margin:max(.8rem,var(--s-in)) auto 0;direction:ltr}
 .calc-svg line{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
 .calc-svg .bone{stroke-width:6}
 .calc-svg .dim{stroke:var(--soft);stroke-width:1.3}
@@ -15,24 +15,24 @@
 .calc-svg .he{direction:rtl}
 /* large letters on a narrow phone: the drawing takes the padding of the card too, so its labels stay readable */
 @media (max-width:13.5em){.calc-svg{width:calc(100% + 2.2rem);max-width:none;margin-inline:-1.1rem}}
-.calc-note{margin-top:.8rem}
+.calc-note{margin-top:max(.8rem,var(--s-in))}
 
-.calc-ask{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;margin-top:.9rem}
-.calc-row{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .7rem}
+.calc-ask{display:grid;grid-template-columns:minmax(0,1fr);gap:max(.5rem,var(--s-item));margin-top:max(.9rem,var(--s-card))}
+.calc-row{display:flex;flex-wrap:wrap;align-items:center;gap:max(.2rem,.375*var(--roomy)) .7rem}
 .calc-row>:first-child{font-weight:600;min-width:min(9rem,100%)}
 .calc-row>:last-child{min-width:0;max-width:100%} /* large letters on a narrow phone: the blank shrinks, it does not stick out */
 .calc-row input.gap{width:7.5rem} /* max-width comes from .gap: a percentage here would push the unit to a line of its own */
-.calc-pick{margin-top:.9rem}
+.calc-pick{margin-top:max(.9rem,var(--s-card))}
 .calc-pick>p{font-weight:600}
-.calc-opts{margin-top:.4rem}
+.calc-opts{margin-top:max(.4rem,var(--s-item))}
 
 .calc-frac{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.4}
 .calc-frac>span{padding:0 .4rem}
 .calc-frac>span+span{border-top:2px solid currentColor}
-.calc-steps{display:grid;gap:.8rem;margin-top:.6rem}
+.calc-steps{display:grid;gap:max(.8rem,var(--s-in));margin-top:max(.6rem,var(--s-item))}
 .calc-steps li{display:grid;justify-items:start;gap:.2rem}
 .calc-steps li>span{justify-self:stretch}
 .calc-line{display:block;text-align:right}
 /* a number stays on the line of its unit */
 .calc-text bdi,.calc-steps bdi:not(.calc-line){white-space:nowrap}
-#calc-fb h2{margin-top:.8rem}
+#calc-fb h2{margin-top:max(.8rem,var(--s-card))}
