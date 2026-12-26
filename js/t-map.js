@@ -5,7 +5,7 @@
   'use strict';
   const { btn, link, small, head, esc, rich, build, slides } = UI, plain = o => Object.assign(Object.create(null), o), M = Object.assign({}, KIT.map, { group: plain(KIT.map.group), view: plain(KIT.map.view) }), V = '?' + (document.currentScript.src.split('?')[1] || '');
   const joints = KIT.table.joints, moves = plain(Object.fromEntries(joints.flatMap(j => j.moves.map(m => [m.id, Object.assign({ j }, m)])))), ex = plain(Object.fromEntries(KIT.drill.ex.map(e => [e.id, e])));
-  const HUE = { ag: '#e0261b', syn: '#e8961e', pick: '#2f6fed', right: '#1d9a4b' }, TYPES = { con: 'קונצנטרי', iso: 'איזומטרי', ecc: 'אקסצנטרי' };
+  const HUE = { ag: '#e0261b', syn: '#e8961e', pick: '#2f6fed', right: '#1d9a4b' }, TYPES = { con: ['קונצנטרי', 'Concentric'], iso: ['איזומטרי', 'Isometric'], ecc: ['אקסצנטרי', 'Eccentric'] };
   const TURNS = 8, still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let view = null, state = 'none', game = null, anim = null; // state: none, busy, ready, fail, nogl
   const at = () => (S.s.at.map = S.clean.map(S.s.at.map));
@@ -48,13 +48,13 @@
   const one = h => '<span>' + h + '</span>'; // the buttons are flex boxes: without it every piece of a mixed line is a box of its own
   const BY = { muscle: 'שריר', move: 'תנועה', ex: 'תרגיל' };
   const byTabs = by => '<div class="tabs m3by" role="group" aria-label="לבחור לפי">' + Object.entries(BY).map(([k, t]) => tog(t, 'map-to', { go: 'list.' + k }, 'tab', k === by)).join('') + '</div>';
-  const typeTabs = (cur, name) => '<div class="tabs" role="group" aria-label="' + name + '">' + Object.entries(TYPES).map(([k, t]) => tog(t, 'map-type', { type: k }, 'tab', k === cur)).join('') + '</div>';
+  const typeTabs = (cur, name) => '<div class="tabs" role="group" aria-label="' + name + '">' + Object.entries(TYPES).map(([k, t]) => tog('<span>' + t[0] + ' <bdi dir="ltr" class="m3en">' + t[1] + '</bdi></span>', 'map-type', { type: k }, 'tab', k === cur)).join('') + '</div>';
   const row = (t, h) => '<dt>' + t + '</dt><dd>' + h + '</dd>', none = '<span class="sub">אין בטבלה</span>';
-  const work = (ag, syn) => row('אגוניסט', ag.map(n => muscle(n, 'ag')).join('')) + row('סינרגיסט', syn.length ? syn.map(n => muscle(n, 'syn')).join('') : none);
+  const work = (ag, syn) => row('אגוניסט (Agonist)', ag.map(n => muscle(n, 'ag')).join('')) + row('סינרגיסט (Synergist)', syn.length ? syn.map(n => muscle(n, 'syn')).join('') : none);
   const player = () => '<div class="m3play">' + btn(anim && anim.on ? 'עצירה' : 'הפעלה', 'map-play', {}, 'line') + '<label class="vh" for="mapt">מקום בתנועה</label><input type="range" id="mapt" min="0" max="100" value="' + (anim ? Math.round(anim.t * 100) : 0) + '"></div>';
   const TELL = {
-    con: m => 'השריר גובר על ההתנגדות ומתקצר. המפרק זז בכיוון הפעולה שלו: <b>' + esc(m.name) + '</b>.',
-    ecc: m => 'ההתנגדות גוברת על השריר, והוא מתארך תוך כדי עבודה. המפרק זז בכיוון ההפוך' + (m.opp ? ': <b>' + esc(moves[m.opp].name) + '</b>' : '') + ', והשריר מאט את התנועה.',
+    con: m => 'השריר גובר על ההתנגדות ומתקצר. המפרק זז בכיוון הפעולה שלו: <b>' + esc(m.name) + '</b>' + (m.en ? rich(' (' + m.en + ')') : '') + '.',
+    ecc: m => 'ההתנגדות גוברת על השריר, והוא מתארך תוך כדי עבודה. המפרק זז בכיוון ההפוך' + (m.opp ? ': <b>' + esc(moves[m.opp].name) + '</b>' + (moves[m.opp].en ? rich(' (' + moves[m.opp].en + ')') : '') : '') + ', והשריר מאט את התנועה.',
     iso: () => 'אין תנועה במפרק. השריר מפעיל כוח ומחזיק את המצב.',
   };
   const near = (n, id) => M.parts.filter(p => partsOf(n).includes(p.id)).some(p => p[id]);
@@ -62,13 +62,13 @@
     list: r => ({ t: 'בחירה לפי ' + BY[r.by], h: byTabs(r.by) + lists[r.by]() }),
     m: r => {
       const x = roles(r.n), he = heOf(r.n), L = l => '<ul class="m3lines">' + l.map(([m, t]) => '<li>' + btn(one(esc(m.j.name) + ': ' + moveName(m) + only(t)), 'map-to', { go: 'v.' + m.id }, 'm3mus') + '</li>').join('') + '</ul>', e = KIT.drill.ex.map(e => [e, e.joints.map(j => inList(j.ag, r.n)).find(x => x != null)]).filter(x => x[1] != null);
-      return { t: rich(r.n), sub: he, h: (x.ag.length ? '<h3>אגוניסט ב:</h3>' + L(x.ag) : '') + (x.syn.length ? '<h3>סינרגיסט ב:</h3>' + L(x.syn) : '') + (x.ag.length + x.syn.length ? '' : '<p>השריר הזה לא מופיע בטבלת המפרקים מהקורס.</p>') +
+      return { t: rich(r.n), sub: he, h: (x.ag.length ? '<h3>אגוניסט (Agonist) ב:</h3>' + L(x.ag) : '') + (x.syn.length ? '<h3>סינרגיסט (Synergist) ב:</h3>' + L(x.syn) : '') + (x.ag.length + x.syn.length ? '' : '<p>השריר הזה לא מופיע בטבלת המפרקים מהקורס.</p>') +
         (e.length ? '<h3>תרגילים שבהם הוא האגוניסט:</h3><div class="m3picks one">' + e.map(([e, t]) => btn(one(rich(e.name) + only(t)), 'map-to', { go: 'x.' + e.id + '.' + e.dirs[0].id }, 'm3mus')).join('') + '</div>' : '') +
         (near(r.n, 'approx') ? '<p class="sub">השריר הזה חסר במודל המקורי. ציירנו אותו בקירוב, לפי העצמות שהוא מחבר.</p>' : '') };
     },
-    v: r => { const m = r.m, y = at().type; return { t: esc(m.j.name) + ': ' + esc(m.name), sub: m.en, h: typeTabs(y, 'סוג הכיווץ') + '<p>' + TELL[y](m) + '</p>' + (y === 'iso' ? '' : player()) + '<dl class="m3who">' + work(m.ag, m.syn) + row('קבוצת השרירים', rich(m.group)) + row('אנטגוניסט', rich(m.anta)) + '</dl>' + (partsOf(m.ag[0]).length ? '' : '<p class="sub">הטבלה נותנת כאן קבוצה, בלי שמות של שרירים.</p>') + (m.d ? '<p class="why d"><b>⚠ לבירור</b> ' + rich(m.d) + '</p>' : '') }; },
+    v: r => { const m = r.m, y = at().type; return { t: esc(m.j.name) + ': ' + esc(m.name), sub: m.en, h: typeTabs(y, 'סוג הכיווץ') + '<p>' + TELL[y](m) + '</p>' + (y === 'iso' ? '' : player()) + '<dl class="m3who">' + work(m.ag, m.syn) + row('קבוצת השרירים', rich(m.group)) + row('אנטגוניסט (Antagonist)', rich(m.anta)) + '</dl>' + (partsOf(m.ag[0]).length ? '' : '<p class="sub">הטבלה נותנת כאן קבוצה, בלי שמות של שרירים.</p>') + (m.d ? '<p class="why d"><b>⚠ לבירור</b> ' + rich(m.d) + '</p>' : '') }; },
     x: r => { const e = r.e, d = e.dirs[r.d]; return { t: rich(e.name), sub: '', h: '<div class="stack">' + e.dirs.map((q, i) => tog(one(rich(q.t)), 'map-to', { go: 'x.' + e.id + '.' + q.id }, 'm3mus', i === r.d)).join('') + '</div>' + (e.joints.some(j => j.c[r.d] !== 'iso') ? player() : '') +
-      e.joints.map(j => '<h3>' + esc(joints.find(x => x.id === j.j).name) + ': ' + esc(j.group || moves[j.move].group) + '</h3><p>כיווץ ' + TYPES[j.c[r.d]] + '</p><dl class="m3who">' + work(j.ag, j.syn) + '</dl>').join('') + '<p class="sub">הגוף מראה את תנועת המפרקים, לא את המנח המדויק בתרגיל.</p>' + link('לניתוח המלא של התרגיל', '#/drill/' + e.id, 'line') + slides(e) }; },
+      e.joints.map(j => '<h3>' + esc(joints.find(x => x.id === j.j).name) + ': ' + esc(j.group || moves[j.move].group) + '</h3><p>כיווץ ' + rich(TYPES[j.c[r.d]].join(' (') + ')') + '</p><dl class="m3who">' + work(j.ag, j.syn) + '</dl>').join('') + '<p class="sub">הגוף מראה את תנועת המפרקים, לא את המנח המדויק בתרגיל.</p>' + link('לניתוח המלא של התרגיל', '#/drill/' + e.id, 'line') + slides(e) }; },
   };
 
   /* the body: colours, pose and movement for what is chosen */

@@ -7,8 +7,8 @@
   const JOINT = new Map(JOINTS.map(j => [j.id, j])), MOVE = new Map(JOINTS.flatMap(j => j.moves.map(m => [m.id, m])));
   const EX = (window.KIT.drill || {}).ex || [], BY = new Map(EX.map(x => [x.id, x]));
   const ABC = ['א', 'ב', 'ג', 'ד'];
-  const CON = { con: 'קונצנטרי', ecc: 'אקסצנטרי', iso: 'איזומטרי' };
-  const HEADS = ['מפרק', 'סוג הכיווץ', 'קבוצת השרירים', 'אגוניסט', 'סינרגיסט'];
+  const CON = { con: 'קונצנטרי (Concentric)', ecc: 'אקסצנטרי (Eccentric)', iso: 'איזומטרי (Isometric)' };
+  const HEADS = ['מפרק', 'סוג הכיווץ', 'קבוצת השרירים', 'אגוניסט (Agonist)', 'סינרגיסט (Synergist)'];
   /* the scapula does both of a pair together (slide 61), so one is never offered as a wrong answer for the other */
   const PAIR = { 'scapula/prot': 'scapula/uprot', 'scapula/uprot': 'scapula/prot', 'scapula/retr': 'scapula/downrot', 'scapula/downrot': 'scapula/retr' };
 
@@ -19,7 +19,7 @@
   const group = (j, id) => (id === j.move && j.group) || MOVE.get(id).group;
   /* A joint with a group of its own is two movements done together (the scapula). Both are named, and their opposites get the same shape of answer */
   const together = (j, id) => !!(j.group && PAIR[id]) && (id === j.move || id === j.wants);
-  const action = (j, id) => (together(j, id) ? (/(up|down)rot$/.test(id) ? [PAIR[id], id] : [id, PAIR[id]]) : [id]).map(m => MOVE.get(m).name).join(' + ');
+  const action = (j, id) => (together(j, id) ? (/(up|down)rot$/.test(id) ? [PAIR[id], id] : [id, PAIR[id]]) : [id]).map(m => MOVE.get(m).name + (MOVE.get(m).en ? ' (' + MOVE.get(m).en + ')' : '')).join(' + ');
   const mirror = j => (EX.flatMap(e => e.joints).find(o => o.j === j.j && o.group && (o.move === j.wants || o.move === PAIR[j.wants])) || {}).group;
   const who = (j, id) => (!j.group ? action(j, id) + ': ' + group(j, id) : (id === j.wants && mirror(j)) || group(j, id));
 
@@ -99,7 +99,7 @@
     const x = EX.filter(halfway).sort((a, b) => open()[b.id].t - open()[a.id].t)[0];
     return { title: 'ניתוח תרגיל', cls: 's-kin', html: head('ניתוח תרגיל', build('home', S.s.set.subj)) +
       (x ? '<section class="card cont"><h2>להמשיך מאיפה שעצרת</h2><div class="oneopen"><div><b>' + title(x.name) + '</b> ' + small('נענו ' + open()[x.id].ans.length + ' מתוך ' + nSteps(x) + ' שאלות') + '</div><a class="btn pri" href="' + build('drill', x.id) + '"' + act('drill-open', { ex: x.id }) + '>להמשיך</a></div></section>' : '') +
-      '<p class="info">בכל מפרק עונים לפי הסדר: מה ההתנגדות רוצה לעשות, מה הפעולה ההפוכה, מי האגוניסט ואיזה סוג כיווץ.</p>' +
+      '<p class="info">בכל מפרק עונים לפי הסדר: מה ההתנגדות רוצה לעשות, מה הפעולה ההפוכה, מי האגוניסט (Agonist) ואיזה סוג כיווץ.</p>' +
       [[1, 'הניתוחים מהמצגת'], [2, 'עוד תרגילים מהמצגת, בניתוח שלנו']].map(([g, t]) => { const l = EX.filter(e => e.g === g); return l.length ? '<section><h2>' + t + '</h2><ul class="drill-list">' + l.map(item).join('') + '</ul></section>' : ''; }).join(''),
       dock: btn('תרגיל אקראי', 'drill-random', {}, 'pri grow') };
   };
@@ -108,8 +108,8 @@
   const muscle = n => { const [name, q] = n.split('|'), he = /[א-ת]/.test(q || ''); // the part of the muscle in smaller letters
     return '<span class="drill-m"><bdi dir="ltr">' + esc(name) + (q && !he ? ' <small>' + esc(q) + '</small>' : '') + '</bdi>' + (q && he ? ' <small>' + rich(q) + '</small>' : '') + '</span>'; };
   const muscles = l => (l.length ? l.map(muscle).join('') : 'אין');
-  const label = (j, t, v) => (t === 0 ? rich(action(j, v)) : t === 1 ? rich(who(j, v)) : t === 2 ? muscles(v.split('+')) : CON[v]);
-  const ask = (j, t) => ['מה ההתנגדות רוצה לעשות ' + (j.j === 'spine' ? 'בעמוד השדרה' : j.j === 'scapula' ? 'בשכמה' : 'במפרק ה' + JOINT.get(j.j).name) + '?', 'מהי הפעולה ההפוכה, ומי מבצע אותה?', j.ag.length > 1 ? 'מי האגוניסטים?' : 'מי האגוניסט?', 'איזה סוג כיווץ, בכיוון הזה?'][t];
+  const label = (j, t, v) => (t === 0 ? rich(action(j, v)) : t === 1 ? rich(who(j, v)) : t === 2 ? muscles(v.split('+')) : rich(CON[v]));
+  const ask = (j, t) => ['מה ההתנגדות רוצה לעשות ' + (j.j === 'spine' ? 'בעמוד השדרה' : j.j === 'scapula' ? 'בשכמה' : 'במפרק ה' + JOINT.get(j.j).name) + '?', 'מהי הפעולה ההפוכה, ומי מבצע אותה?', j.ag.length > 1 ? 'מי האגוניסטים (Agonists)?' : 'מי האגוניסט (Agonist)?', 'איזה סוג כיווץ, בכיוון הזה?'][t];
 
   const question = (ex, x) => {
     const k = x.pos, t = k % 4, j = ex.joints[k >> 2], a = x.ans[k], done = a != null, good = key(ex, x.dir, k);
@@ -120,8 +120,8 @@
       '<h2 class="q" id="drill-q" tabindex="-1">' + rich(ask(j, t)) + '</h2><div class="opts" role="group" aria-label="תשובות">' + opts + '</div>' +
       '<div data-say>' + (done ? '<p class="verdict ' + (a === x.o[k].indexOf(good) ? 'ok">נכון' : 'bad">לא נכון') + '</p>' + (t === 3 ? '<p class="why">' + rich(j.w) + '</p>' : '') : '') + '</div></section>';
   };
-  const table = (ex, x, n) => (n ? '<section class="drill-rows"><h2>' + (n < ex.joints.length ? 'הניתוח עד עכשיו' : 'הניתוח המלא') + '</h2><table class="drill-tbl"><thead><tr>' + HEADS.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' +
-    ex.joints.slice(0, n).map(j => '<tr><th scope="row">' + esc(JOINT.get(j.j).name) + '</th>' + [CON[j.c[dirAt(ex, x.dir)]], rich(group(j, j.move)), muscles(j.ag), muscles(j.syn)].map((v, i) => '<td data-l="' + HEADS[i + 1] + '"><div>' + v + '</div></td>').join('') + '</tr>').join('') + '</tbody></table></section>' : '');
+  const table = (ex, x, n) => (n ? '<section class="drill-rows"><h2>' + (n < ex.joints.length ? 'הניתוח עד עכשיו' : 'הניתוח המלא') + '</h2><table class="drill-tbl"><thead><tr>' + HEADS.map(h => '<th scope="col">' + rich(h) + '</th>').join('') + '</tr></thead><tbody>' +
+    ex.joints.slice(0, n).map(j => '<tr><th scope="row">' + esc(JOINT.get(j.j).name) + '</th>' + [rich(CON[j.c[dirAt(ex, x.dir)]]), rich(group(j, j.move)), muscles(j.ag), muscles(j.syn)].map((v, i) => '<td data-l="' + HEADS[i + 1] + '"><div>' + v + '</div></td>').join('') + '</tr>').join('') + '</tbody></table></section>' : '');
   const summary = (ex, x) => { const n = nSteps(ex), ok = right(ex, x);
     return '<section class="card drill-main"><h2 id="drill-q" tabindex="-1">' + (ok === n ? 'ניתוח בלי טעויות' : 'סוף הניתוח') + (x.pts ? ' <span class="pts"><bdi dir="ltr">+' + x.pts + '</bdi> נקודות</span>' : '') + '</h2><p>ענית נכון על <b>' + ok + '</b> מתוך ' + n + ' שאלות.</p></section>'; };
   const after = ex => '<div class="drill-after">' +

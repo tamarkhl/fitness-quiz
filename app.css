@@ -141,9 +141,11 @@ a.btn{display:grid;align-content:center}
 .slidebox[open]>summary::before,.more[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
 summary::-webkit-details-marker{display:none}summary{list-style:none}
 .fill{display:grid;grid-template-columns:minmax(0,1fr);gap:max(.55rem,var(--s-item));margin-top:max(1rem,var(--s-card));line-height:2}.rbody .fill{margin-top:0;line-height:1.7}
+.nb{white-space:nowrap}
 .gap{display:inline-block;max-width:100%;min-height:2.75rem;border:1.5px solid var(--line2);border-radius:.55rem;background:var(--card);padding:.3rem .6rem;margin:.15rem .1rem;vertical-align:middle;font-weight:600}
 select.gap{min-width:6.5rem}input.gap::placeholder{font-weight:400;color:var(--soft)}
 .tie{white-space:nowrap}.tie>.gapr,.tie>.gapalt{white-space:normal}.tie>.gap,.tie>.gapr{max-width:calc(100% - 1.5rem)}
+@media (max-width:430px){select.gap{font-size:max(16px,.94em);font-weight:500;padding-inline:.3rem .1rem}.tie>select.gap{max-width:calc(100% - .4rem)}} /* a term with its English fits in a closed drop-down. Under 16px an iPhone zooms in */
 .gapr{display:inline-block;max-width:100%;border-radius:.35rem;padding:.05rem .4rem}.gapalt{color:var(--soft)}.gapr.ok{background:var(--okbg);color:var(--ok)}.gapr.bad{background:var(--badbg);color:var(--bad)}
 @media (min-width:64rem){
   body.p-round .wrap{max-width:68rem}
@@ -206,6 +208,6 @@ dialog::backdrop{background:rgba(8,14,22,.62)}
 @media (max-width:22rem){.grid,.pair,.filterbox{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:1fr 1fr}}
 @media (max-height:26rem){.dock{padding-block:.3rem calc(.3rem + env(safe-area-inset-bottom))}.dockin .btn{min-height:2.75rem;padding-block:.2rem}.dockin .btn .sub{display:inline;margin-inline-start:.5rem}.hasdock main{padding-bottom:5rem}html{scroll-padding-block:.5rem 4.2rem}}
 @media (max-height:17rem){.dock{position:static}.hasdock main{padding-bottom:1rem}html{scroll-padding-block:0}} /* 400% zoom: the bar would hide too much */
-@media (max-width:15rem){.tabs,.tiles,.badges,.oneopen,.topic{grid-template-columns:minmax(0,1fr)}.opt{grid-template-columns:auto minmax(0,1fr);gap:.4rem;padding-inline:.5rem;overflow-wrap:anywhere}.tnum{white-space:normal}.chips{white-space:normal;flex-wrap:wrap;gap:0 .9rem}.rtop{gap:.5rem}.dockin{gap:.3rem;padding-inline:.5rem;font-size:.72rem}.dockin .btn{min-height:1.7rem;padding-inline:.6rem}.dockin .grow{min-width:0}} /* letters at 200% on a phone */
+@media (max-width:15rem){.nb{white-space:normal}.tabs,.tiles,.badges,.oneopen,.topic{grid-template-columns:minmax(0,1fr)}.opt{grid-template-columns:auto minmax(0,1fr);gap:.4rem;padding-inline:.5rem;overflow-wrap:anywhere}.tnum{white-space:normal}.chips{white-space:normal;flex-wrap:wrap;gap:0 .9rem}.rtop{gap:.5rem}.dockin{gap:.3rem;padding-inline:.5rem;font-size:.72rem}.dockin .btn{min-height:1.7rem;padding-inline:.6rem}.dockin .grow{min-width:0}} /* letters at 200% on a phone */
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){.bar i,.segs i{forced-color-adjust:none}}

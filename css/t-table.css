@@ -26,6 +26,7 @@ main>.tk-part{margin-top:max(.6rem,var(--s-item))}
 .tk-tbl td[data-c]{display:grid;grid-template-columns:5.25rem minmax(0,1fr);gap:.5rem;align-items:center;border-top:1px solid var(--line);padding:.25rem 0}
 .tk-noterow td{border-top:1px solid var(--line);padding:.55rem 0 .15rem}
 .tk-lab{color:var(--soft);font-size:.9rem;line-height:1.25}
+.tk-role-en{display:inline-block;font-size:.88em;font-weight:500}
 /* the answer and the button that covers it share one place, so that uncovering moves nothing */
 .tk-cell{display:grid;grid-template-columns:minmax(0,1fr);min-height:2.75rem;min-width:0}
 .tk-cell>*{grid-area:1/1;min-width:0}

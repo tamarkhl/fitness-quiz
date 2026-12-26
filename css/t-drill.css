@@ -16,6 +16,7 @@ main>.drill{margin-top:max(1rem,var(--s-card))}
 .drill-main{padding-inline:1.1rem}
 .drill .opts{margin-top:max(.7rem,var(--s-in));gap:max(.45rem,var(--s-item))}
 .drill .opt{grid-template-columns:auto minmax(0,1fr);min-height:2.9rem;padding-block:.35rem}
+.drill .opts .nb{font-size:.82em} /* the English of a movement, smaller, so that picture, question and answers stay together on a phone */
 .drill-m{display:block;line-height:1.35}.drill-m small{font-size:.8em;font-weight:400;color:var(--soft)}
 .drill .verdict{margin-top:max(.7rem,var(--s-in))}.drill .why{margin-top:max(.4rem,var(--s-item))}
 .drill-after>*+*{margin-top:max(.6rem,var(--s-in))}.drill-after .lnk{margin-block:0}

@@ -25,7 +25,11 @@
     while ((m = RUN.exec(plain))) {
       let run = cutList(m[0].slice(0, balance(m[0]))).replace(/[\s,.:;(\-–=+×·*<>/]+$/, '');
       if (!run) { RUN.lastIndex = m.index + 1; continue; }
-      out += U.esc(plain.slice(i, m.index)); i = m.index + run.length; RUN.lastIndex = i;
+      const kind = /^I{1,3}(?= \([A-Z])/.exec(run); if (kind) run = kind[0]; // "מנוף מסוג II (Second-Class Lever)": the number belongs to the Hebrew, the brackets are a piece of their own
+      let before = U.esc(plain.slice(i, m.index)); i = m.index + run.length; RUN.lastIndex = i;
+      /* an English term in brackets is not cut at the end of a line. A very long one is, or it would not fit a narrow phone */
+      if (a[0] === '<' && before.endsWith('(') && plain[i] === ')' && run.length <= 25 && /[A-Za-z]/.test(run)) { out += before.slice(0, -1) + '<span class="nb">(' + a + U.esc(tie(run)) + z + ')</span>'; RUN.lastIndex = ++i; continue; }
+      out += before;
       /* "4 cm." in a Hebrew line: the full stop lands on the left, beside the 4, and looks like 0.4. It gets a small distance */
       out += (a[0] === '<' && /^\d.*[A-Za-z]/.test(run) && /^[.,](?!\d)/.test(plain.slice(i)) ? a.replace('>', ' class="qty">') : a) + U.esc(tie(run)) + z;
     }

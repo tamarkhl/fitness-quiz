@@ -7,7 +7,8 @@
   const JOINTS = KIT.table.joints;
   const MOVES = JOINTS.flatMap(jt => jt.moves.map(m => Object.assign({ jt }, m)));
   const BY = new Map(MOVES.map(m => [m.id, m]));
-  const COLS = [['group', 'קבוצת השרירים', 'קבוצה'], ['ag', 'אגוניסט'], ['syn', 'סינרגיסט'], ['anta', 'אנטגוניסט']];
+  const COLS = [['group', 'קבוצת השרירים', 'קבוצה'], ['ag', 'אגוניסט', '', 'Agonist'], ['syn', 'סינרגיסט', '', 'Synergist'], ['anta', 'אנטגוניסט', '', 'Antagonist']];
+  const named = ([, label, , en]) => label + (en ? ' <bdi dir="ltr" class="tk-role-en">' + en + '</bdi>' : '');
   const CELLS = new Set(MOVES.flatMap(m => COLS.map(([c]) => m.id + ':' + c)));
   const joint = id => JOINTS.find(j => j.id === id);
 
@@ -52,13 +53,14 @@
   const doubt = (m, off) => '<p class="note"><b class="lab doubt">⚠ לבירור</b> <span' + (off ? ' class="tk-off"' : '') + '>' + rich(m.d) + '</span></p>';
 
   /* ---------- by movement: cards on a phone, a table on a wide screen (t-table.css) ---------- */
-  const cell = (m, [c, label], jid) => {
+  const cell = (m, col, jid) => {
+    const [c, label] = col;
     const k = m.id + ':' + c, off = covered(m, c);
-    return '<td role="cell" data-c="' + c + '"><span class="tk-lab">' + label + '</span><div class="tk-cell' + (off ? ' off' : '') + '"><div class="tk-val" tabindex="-1" data-k="' + k + '">' + value(m, c, jid) + '</div>' +
+    return '<td role="cell" data-c="' + c + '"><span class="tk-lab">' + named(col) + '</span><div class="tk-cell' + (off ? ' off' : '') + '"><div class="tk-val" tabindex="-1" data-k="' + k + '">' + value(m, c, jid) + '</div>' +
       (off ? '<button type="button" class="tk-peek"' + act('table-peek', { k }) + '>הקישו לגילוי<span class="vh">: ' + label + ', ' + esc(m.name + ', ' + m.jt.name) + '</span></button>' : '') + '</div></td>';
   };
   const jointTable = (j, jid) => '<section class="tk-joint"><h2 id="tk-' + j.id + '">' + esc(j.name) + (j.en ? ' <bdi dir="ltr" class="tk-en">' + esc(j.en) + '</bdi>' : '') + '</h2>' +
-    '<table class="tk-tbl" role="table" aria-labelledby="tk-' + j.id + '"><thead role="rowgroup"><tr role="row">' + ['התנועה', ...COLS.map(c => c[1])].map(t => '<th role="columnheader" scope="col">' + t + '</th>').join('') + '</tr></thead>' +
+    '<table class="tk-tbl" role="table" aria-labelledby="tk-' + j.id + '"><thead role="rowgroup"><tr role="row">' + ['התנועה', ...COLS.map(named)].map(t => '<th role="columnheader" scope="col">' + t + '</th>').join('') + '</tr></thead>' +
     MOVES.filter(m => m.jt === j).map(m => '<tbody role="rowgroup" data-m="' + m.id + '"><tr role="row"><th role="rowheader" scope="row">' + moveName(m) + '</th>' + COLS.map(c => cell(m, c, jid)).join('') + '</tr>' +
       (m.d ? '<tr role="row" class="tk-noterow"><td role="cell" colspan="5">' + doubt(m, covered(m, 'ag') || covered(m, 'syn')) + '</td></tr>' : '') + '</tbody>').join('') + '</table></section>';
   const chip = (label, name, data, on) => '<button type="button" class="fchip"' + act(name, data) + ' aria-pressed="' + on + '">' + label + '</button>';
@@ -85,7 +87,7 @@
     const parts = (PARTS[f] || ['']).map(p => [p, all.filter(u => partOf(u) === p)]).filter(x => x[1].length).sort((a, b) => (b[0] === q.p) - (a[0] === q.p)); // the part that was tapped comes first
     return field + '<h2 class="tk-name">' + ltr(f) + '</h2>' + parts.map(([p, list]) => {
       const h = PARTS[f] ? 'h4' : 'h3';
-      return '<section class="card tk-part">' + (PARTS[f] ? '<h3>' + partName(f, p) + '</h3>' : '') + uses(list, 'ag', 'אגוניסט', h) + uses(list, 'syn', 'סינרגיסט', h) + '</section>';
+      return '<section class="card tk-part">' + (PARTS[f] ? '<h3>' + partName(f, p) + '</h3>' : '') + uses(list, 'ag', named(COLS[1]), h) + uses(list, 'syn', named(COLS[2]), h) + '</section>';
     }).join('');
   };
 
@@ -97,7 +99,7 @@
     state().runs[jid] = { ids, left: ids.slice(), miss: [], shown: 0, pts: 0 }; S.save();
     return state().runs[jid];
   };
-  const answer = m => '<dl class="tk-dl">' + COLS.map(([c, label]) => '<div data-c="' + c + '"><dt>' + label + '</dt><dd>' + value(m, c) + '</dd></div>').join('') + '</dl>' + (m.d ? doubt(m) : '');
+  const answer = m => '<dl class="tk-dl">' + COLS.map(c => '<div data-c="' + c[0] + '"><dt>' + named(c) + '</dt><dd>' + value(m, c[0]) + '</dd></div>').join('') + '</dl>' + (m.d ? doubt(m) : '');
   const missRow = m => '<li><details class="row" data-key="' + m.id + '"' + ((R.ui().open || []).includes(m.id) ? ' open' : '') + '><summary><span class="mk bad"><span aria-hidden="true">✗</span><span class="vh">לא ידעתי</span></span><span class="rq">' + moveName(m) + '<span class="sub">' + esc(m.jt.name) + '</span></span></summary><div class="rbody">' + answer(m) + '</div></details></li>';
   let gain = 0; // points of the answer given just now, shown once
   const recall = route => {
@@ -113,7 +115,7 @@
     const m = BY.get(run.left[0]), to = { j: jid };
     x.html += '<div class="rtop"><span class="cnt">תנועות ידועות: ' + (n - left) + ' מתוך ' + n + '</span>' + bar({ ok: n - left, bad: run.left.filter(id => run.miss.includes(id)).length, n }) + pts + '</div>' +
       '<section class="card"><p class="qmeta"><span class="chip">' + esc(m.jt.name) + '</span>' + (run.miss.includes(m.id) ? '<span class="chip alt">חוזרים על זה</span>' : '') + '</p><h2 class="q" tabindex="-1">' + moveName(m) + '</h2>' +
-      (run.shown ? '<div class="tk-ans" data-say>' + answer(m) + '</div>' : '<p class="hint">אמרו לעצמכם מי האגוניסט ומי הסינרגיסטים, ואז בדקו.</p>') + '</section>' +
+      (run.shown ? '<div class="tk-ans" data-say>' + answer(m) + '</div>' : '<p class="hint">אמרו לעצמכם מי האגוניסט (Agonist) ומי הסינרגיסטים (Synergists), ואז בדקו.</p>') + '</section>' +
       '<div class="stack">' + (left < n || miss ? btn('להתחיל מחדש', 'dlg', { dlg: 'recall', r: jid || 'all' }, 'quiet') : '') + '</div>';
     x.dock = run.shown ? btn('לא ידעתי', 'table-self', { j: jid, ok: 0 }, 'badb grow') + btn('ידעתי', 'table-self', { j: jid, ok: 1 }, 'okb grow') : btn('הצגת התשובה', 'table-show', to, 'pri grow');
     return x;

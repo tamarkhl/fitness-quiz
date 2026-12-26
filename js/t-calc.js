@@ -19,10 +19,10 @@
   /* a formula or a calculation gets a line of its own: wrapped inside a Hebrew line its parts change places */
   const row = h => '<span class="calc-line">' + h + '</span>';
   const math = h => '<bdi dir="ltr" class="calc-line">' + h + '</bdi>';
-  const torqueFormula = row('מומנט הכוח = כוח × המרחק') + math('T = D × F');
+  const torqueFormula = row('מומנט הכוח = כוח × המרחק') + math('Torque = Distance × Force') + math('T = D × F');
   const balance = (a, b) => rich('T ' + a + ' = T ' + b);
   const balanceFormula = (a, b) => row(balance(a, b)) + math('T = D × F');
-  const ratioFormula = row('יתרון מכאני = ' + frac('זרוע הכוח', 'זרוע ההתנגדות')) + row('ובקיצור: ' + ltr(frac('AF', 'AW')));
+  const ratioFormula = row('יתרון מכאני = ' + frac('זרוע הכוח', 'זרוע ההתנגדות')) + row(ltr('Mechanical Advantage = ')) + row(ltr(frac('Force Arm', 'Resistance Arm'))) + row('ובקיצור: ' + ltr(frac('AF', 'AW')));
 
   /* ---------- drawing: 300 units wide, texts are painted last, over the lines ---------- */
   const r1 = v => Math.round(v * 10) / 10;
@@ -133,7 +133,7 @@
           gaps: [{ label: 'מומנט ההתנגדות', n: T, unit: Tu }], picks: [],
           hint: torqueFormula,
           steps: [['נוסחה', torqueFormula], ['מציבים', math('T = ' + num(d) + ' ' + u + ' × ' + F + ' N')], ['תוצאה', math('T = ' + num(T) + ' ' + Tu)],
-            ['המשמעות', rich('זה הסיבוב שהמשקולת מנסה לגרום סביב ה' + j.at + '. משקל כבד יותר או מרחק אופקי גדול יותר נותנים מומנט גדול יותר.' + (len ? ' את אורך האיבר (' + num(len) + ' ' + u + ') לא צריך: D הוא המרחק האופקי.' : ''))]]
+            ['המשמעות', rich('זה מומנט ההתנגדות (External Torque): הסיבוב שהמשקולת מנסה לגרום סביב ה' + j.at + '. משקל כבד יותר או מרחק אופקי גדול יותר נותנים מומנט גדול יותר.' + (len ? ' את אורך האיבר (' + num(len) + ' ' + u + ') לא צריך: D הוא המרחק האופקי.' : ''))]]
         };
       }
     },
@@ -181,7 +181,7 @@
           hint: balanceFormula('התנגדות', 'שריר'),
           steps: [['נוסחה', balanceFormula('התנגדות', 'שריר')], ['מציבים', row(rich('T התנגדות:')) + math(num(R) + ' ' + u + ' × ' + W + ' N = ' + num(T) + ' ' + Tu)],
             ['מחשבים', math(num(T) + ' = ' + num(m) + ' × F') + math('F = ' + frac(num(T), num(m)))], ['תוצאה', math('F ' + is(F) + ' ' + num(F) + ' N')],
-            ['המשמעות', rich('זרוע השריר קצרה ' + (exact(times) ? '' : 'בערך ') + 'פי ' + num(times) + ' מזרוע ההתנגדות, ולכן השריר מפיק כוח גדול באותו יחס ממשקל המשקולת.')]]
+            ['המשמעות', rich('זרוע המומנט (Moment Arm) של השריר קצרה ' + (exact(times) ? '' : 'בערך ') + 'פי ' + num(times) + ' מזו של המשקולת, ולכן השריר מפיק כוח גדול באותו יחס ממשקל המשקולת.')]]
         };
       }
     },
@@ -236,7 +236,7 @@
           : type === 3 ? [[4, 32], [3, 30], [5, 25], [5, 40], [4, 20], [6, 24], [8, 32], [5, 50], [15, 30], [4, 40]]
             : dice.chance(0.3) ? [[40, 40], [50, 50], [30, 30]] : [[100, 50], [150, 50], [120, 30], [80, 40], [20, 40], [10, 40], [25, 50], [30, 120]]);
         const r = AF / AW, c = r > 1 ? 0 : r < 1 ? 1 : 2, asksType = dice.chance(0.6);
-        const meaning = ['היחס גדול מ-1: יתרון מכאני. מספיק כוח קטן מההתנגדות.', 'היחס קטן מ-1: חיסרון מכאני. צריך כוח גדול מההתנגדות.', 'היחס הוא 1: הכוח הנדרש שווה להתנגדות, בלי יתרון ובלי חיסרון.'][c];
+        const meaning = ['היחס גדול מ-1: יתרון מכאני (Mechanical Advantage). מספיק כוח קטן מההתנגדות.', 'היחס קטן מ-1: חיסרון מכאני (Mechanical Disadvantage). צריך כוח גדול מההתנגדות.', 'היחס הוא 1: הכוח הנדרש שווה להתנגדות, בלי יתרון ובלי חיסרון.'][c];
         const middle = ['A', 'W', 'F'][type - 1], roman = ['I', 'II', 'III'][type - 1];
         return {
           q: 'בציור מנוף. זרוע הכוח AF היא ' + AF + ' cm, וזרוע ההתנגדות AW היא ' + AW + ' cm. **מה היתרון המכאני, ומה הוא אומר?' + (asksType ? ' ואיזה סוג מנוף זה?' : '') + '**',
@@ -264,7 +264,7 @@
           gaps: [{ label: 'הכוח F', n: F, unit: 'N' }], picks: [],
           hint: balanceFormula('התנגדות', 'כוח'),
           steps: [['נוסחה', balanceFormula('התנגדות', 'כוח')], ['מציבים', math(AW + ' cm × ' + W + ' N = ' + AF + ' cm × F')], ['מחשבים', math('F = ' + frac(AW * W, AF))], ['תוצאה', math('F = ' + F + ' N')],
-            ['המשמעות', rich('היתרון המכאני הוא ' + AF + '/' + AW + ' = ' + k + ', ולכן מספיק כוח קטן פי ' + k + ' מהמשקל.')]]
+            ['המשמעות', rich('היתרון המכאני (Mechanical Advantage) הוא ' + AF + '/' + AW + ' = ' + k + ', ולכן מספיק כוח קטן פי ' + k + ' מהמשקל.')]]
         };
       }
     }
@@ -347,10 +347,10 @@
     html: head('חישובי מומנט ויתרון מכאני', build('home', 'kin')) +
       '<section><h2>לפי סוג</h2><ul class="hist">' + IDS.map(k => { const s = status(k); return '<li><a href="#/calc/' + k + '"><span class="hname">' + esc(KINDS[k].name) + small(rich(KINDS[k].line)) + '</span><span class="mk ' + s + '"><span aria-hidden="true">' + MARK[s][0] + '</span><span class="vh">' + MARK[s][1] + '</span></span></a></li>'; }).join('') + '</ul></section>' +
       '<section class="card"><h2>הנוסחאות</h2><ul class="plain">' +
-      '<li><b>' + torqueFormula + '</b>' + rich('D הוא המרחק הניצב מציר הסיבוב אל קו הכוח. במשקולת זה המרחק האופקי.') + '</li>' +
+      '<li><b>' + torqueFormula + '</b>' + rich('D הוא זרוע המומנט (Moment Arm): המרחק הניצב מציר הסיבוב אל קו הכוח. במשקולת זה המרחק האופקי.') + '</li>' +
       '<li><b>כשמחזיקים בלי להזיז</b>' + row(balance('התנגדות', 'שריר')) + '</li>' +
-      '<li><b>' + ratioFormula + '</b>' + rich('גדול מ-1: יתרון מכאני. קטן מ-1: חיסרון מכאני.') + '</li>' +
-      '<li><b>סוג המנוף: מה שבאמצע</b>' + ['A באמצע: מסוג I', 'W באמצע: מסוג II', 'F באמצע: מסוג III'].map(t => row(rich(t))).join('') + '</li>' +
+      '<li><b>' + ratioFormula + '</b>' + rich('גדול מ-1: יתרון מכאני (Mechanical Advantage). קטן מ-1: חיסרון מכאני (Mechanical Disadvantage).') + '</li>' +
+      '<li><b>סוג המנוף: מה שבאמצע</b>' + ['A (Axis) באמצע: מסוג I', 'W (Weight) באמצע: מסוג II', 'F (Force) באמצע: מסוג III'].map(t => row(rich(t))).join('') + '</li>' +
       '<li><b>יחידות</b>' + row(rich('מרחק ב-cm נותן N·cm.')) + row(rich('מרחק ב-m נותן N·m.')) + '</li></ul></section>',
     dock: link('תרגילים מעורבים', '#/calc/mix', 'pri grow')
   });

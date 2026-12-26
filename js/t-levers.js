@@ -6,7 +6,7 @@
   const LIST = KIT.levers, BY = new Map(LIST.map(o => [o.id, o]));
   const TITLE = 'מנופים: איפה A, F ו-W', ABC = ['א', 'ב', 'ג'];
   const LETTERS = ['A', 'F', 'W'], WORD = { A: 'ציר', F: 'כוח', W: 'התנגדות' };
-  const CLASSES = [[1, 'מנוף מסוג I'], [2, 'מנוף מסוג II'], [3, 'מנוף מסוג III']];
+  const CLASSES = [[1, 'מנוף מסוג I (First-Class Lever)'], [2, 'מנוף מסוג II (Second-Class Lever)'], [3, 'מנוף מסוג III (Third-Class Lever)']];
   const STATES = [['F', 'יתרון מכאני'], ['W', 'חיסרון מכאני'], ['same', 'הזרועות שוות']];
   const rightSpot = (o, l) => o[l.toLowerCase()];
   const letterAt = (st, i) => LETTERS.find(l => st.p[l] === i) || '';
@@ -143,8 +143,8 @@
         '<text class="lev-t' + k + '" x="' + n(mid[0]) + '" y="' + n(mid[1]) + '">' + k.toUpperCase() + '</text>';
     }).join('');
   };
-  const legend = () => '<p class="lev-legend" tabindex="-1">' + [['af', 'AF זרוע הכוח (קו רציף)'], ['aw', 'AW זרוע ההתנגדות (קו מקווקו)']].map(([k, t]) =>
-    '<span><svg width="34" height="8" aria-hidden="true"><line class="lev-' + k + '" x1="1" y1="4" x2="33" y2="4"/></svg>' + rich(t) + '</span>').join('') + '</p>';
+  const legend = () => '<p class="lev-legend" tabindex="-1">' + [['af', 'AF, זרוע הכוח (Force Arm): קו רציף'], ['aw', 'AW, זרוע ההתנגדות (Resistance Arm): קו מקווקו']].map(([k, t]) =>
+    '<span><svg width="34" height="8" aria-hidden="true"><line class="lev-' + k + '" x1="1" y1="4" x2="33" y2="4"/></svg><span>' + rich(t) + '</span></span>').join('') + '</p>';
 
   const question = (st, key, title, options, right) => {
     const x = st[key];
@@ -168,7 +168,7 @@
       '<p class="lev-say">' + rich(o.say) + '</p>' +
       '<div class="lev-board' + (st.chk ? ' checked' : '') + '" style="--ar:' + ar.toFixed(4) + ';--min:' + least(o, ar) + 'px"><img src="' + src(o.i) + '" width="' + w + '" height="' + h + '" alt="' + esc('תמונה: ' + o.say) + '" draggable="false" decoding="async">' +
       (st.chk ? '<svg class="lev-arms" aria-hidden="true"></svg>' : '') + spots(o, st) + '</div>' +
-      (st.chk ? '' : '<p class="sub lev-how">גררו כל אות אל הנקודה שלה, או הקישו על אות ואז על נקודה.</p>') +
+      (st.chk ? '' : '<p class="sub lev-how">גררו כל אות אל הנקודה שלה, או הקישו על אות ואז על נקודה.<br>' + rich('A הוא הציר (Axis), F הכוח (Force), W ההתנגדות (Weight).') + '</p>') +
       '<p class="vh" id="lev-live" role="status"></p>' +
       (st.chk && !st.c && !st.m ? '<p class="vh" data-say>' + LETTERS.map(l => l + ': ' + (st.p[l] === rightSpot(o, l) ? 'נכון' : 'לא נכון')).join(', ') + '</p>' : '') +
       (st.chk ? legend() + question(st, 'c', 'איזה סוג מנוף זה?', CLASSES, o.cls) + question(st, 'm', 'מה המצב המכאני?', STATES, o.arm) : '') +

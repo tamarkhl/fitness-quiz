@@ -30,7 +30,7 @@
 .lev-taf{fill:#0a4bd0}.lev-taw{fill:#b80f4e}
 .lev-legend{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin-top:max(.8rem,var(--s-in));font-size:.92rem;justify-content:center}
 .lev-legend:focus{outline:none}
-.lev-legend span{display:inline-flex;align-items:center;gap:.4rem}
+.lev-legend>span{display:inline-flex;align-items:center;gap:.4rem}
 .lev-legend svg{background:#fff;border-radius:2px;flex:none}
 .lev-q{margin-top:max(1rem,var(--s-card))}.lev-q h2{font-size:1.12rem}.lev-q .opts{margin-top:max(.6rem,var(--s-in))}
 #lev-fb{margin-top:max(1rem,var(--s-card))}

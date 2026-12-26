@@ -35,4 +35,5 @@
 .calc-line{display:block;text-align:right}
 /* a number stays on the line of its unit */
 .calc-text bdi,.calc-steps bdi:not(.calc-line){white-space:nowrap}
+@media (max-width:15rem){.calc-text bdi,.calc-steps bdi:not(.calc-line){white-space:normal}} /* letters at 200%: "Mechanical Advantage" alone is wider than the phone */
 #calc-fb h2{margin-top:max(.8rem,var(--s-card))}
